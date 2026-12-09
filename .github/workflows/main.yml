@@ -1,7 +1,11 @@
 name : allure-reports
 on:
   push:
-    branches: [main]
+    branches: [main, master]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 jobs:
   test:
     timeout-minutes: 60
@@ -31,3 +35,13 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: allure-report
+  deploy:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
